@@ -137,6 +137,7 @@ struct ShortcutSettings: View {
             }
             Section("More") {
                 row("Lock / Unlock Window", Shortcuts.shortcut(for: .toggleLock))
+                row("Lock & Keep on Top", Shortcuts.shortcut(for: .toggleOnTop))
                 row("Next Display", Shortcuts.shortcut(for: .nextDisplay))
                 row("Previous Display", Shortcuts.shortcut(for: .previousDisplay))
             }
@@ -178,7 +179,7 @@ struct LockedSettings: View {
                 ContentUnavailableView {
                     Label("No Locked Windows", systemImage: "lock.open")
                 } description: {
-                    Text("Click a window, then press ⌃⌥L or choose **Lock Window in Place** from the Clipper menu. It will stay exactly where it is until you unlock it.")
+                    Text("Click a window, then press ⌃⌥L or choose **Lock Window in Place** from the Clipper menu. It will stay exactly where it is until you unlock it. Press ⌃⌥P to lock it **and keep it on top** of other windows.")
                 }
                 .padding(.horizontal, 30)
             } else {
@@ -194,19 +195,27 @@ struct LockedSettings: View {
                                     Text(item.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
                                 Spacer()
+                                Toggle("On top", isOn: Binding(get: { item.onTop }, set: { locks.setOnTop(item.id, $0) }))
+                                    .toggleStyle(.checkbox)
+                                    .help("Keep this window visible above other windows")
                                 Button("Unlock") { locks.unlock(item.id) }
                             }
                         }
                     } footer: {
-                        HStack {
-                            Spacer()
-                            Button("Unlock All") { locks.unlockAll() }
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Spacer()
+                                Button("Unlock All") { locks.unlockAll() }
+                            }
+                            Text("**On top** keeps a locked window visible above everything else (⌃⌥P). Click it to use it as normal. macOS asks once for Screen Recording, which Clipper uses only to show that window; nothing is saved or sent.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
                 .formStyle(.grouped)
             }
         }
-        .frame(width: settingsWidth, height: 320)
+        .frame(width: settingsWidth, height: 380)
     }
 }

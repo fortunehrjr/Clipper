@@ -4,6 +4,7 @@ import Carbon.HIToolbox
 enum Command: Hashable {
     case layout(Layout)
     case toggleLock
+    case toggleOnTop
     case nextDisplay
     case previousDisplay
 
@@ -11,6 +12,7 @@ enum Command: Hashable {
         switch self {
         case .layout(let l): WindowManager.shared.perform(l)
         case .toggleLock: LockManager.shared.toggleFocused()
+        case .toggleOnTop: LockManager.shared.toggleOnTopFocused()
         case .nextDisplay: WindowManager.shared.moveToDisplay(offset: 1)
         case .previousDisplay: WindowManager.shared.moveToDisplay(offset: -1)
         }
@@ -57,6 +59,7 @@ enum Shortcuts {
         l(.center, kVK_ANSI_C, "c", "C"),
         l(.restore, kVK_Delete, "\u{8}", "⌫"),
         Shortcut(command: .toggleLock, title: "Lock / Unlock Window", keyCode: kVK_ANSI_L, keyEquivalent: "l", keySymbol: "L"),
+        Shortcut(command: .toggleOnTop, title: "Lock & Keep on Top", keyCode: kVK_ANSI_P, keyEquivalent: "p", keySymbol: "P"),
         Shortcut(command: .previousDisplay, title: "Previous Display", keyCode: kVK_LeftArrow, keyEquivalent: arrow(NSLeftArrowFunctionKey), keySymbol: "←", withCommand: true),
         Shortcut(command: .nextDisplay, title: "Next Display", keyCode: kVK_RightArrow, keyEquivalent: arrow(NSRightArrowFunctionKey), keySymbol: "→", withCommand: true),
     ]

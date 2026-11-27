@@ -43,12 +43,15 @@ final class MenuController: NSObject, NSMenuDelegate {
         let locked = LockManager.shared.isFocusedLocked()
         add(title: locked ? "Unlock Window" : "Lock Window in Place",
             symbol: locked ? "lock.open" : "lock", command: .toggleLock)
+        let onTop = LockManager.shared.isFocusedOnTop()
+        add(title: onTop ? "Stop Keeping on Top" : "Lock & Keep on Top",
+            symbol: onTop ? "pin.slash" : "pin", command: .toggleOnTop)
 
         let lockedItems = LockManager.shared.items
         if !lockedItems.isEmpty {
             let sub = NSMenu()
             for info in lockedItems {
-                let item = NSMenuItem(title: "\(info.appName) — \(info.title)", action: #selector(unlockOne(_:)), keyEquivalent: "")
+                let item = NSMenuItem(title: "\(info.appName) — \(info.title)" + (info.onTop ? "  · on top" : ""), action: #selector(unlockOne(_:)), keyEquivalent: "")
                 item.target = self
                 item.tag = Int(info.id)
                 item.image = info.icon.map { icon in
